@@ -7,6 +7,8 @@
     "test:functional": "node --test --test-reporter=spec api/functional.test.mjs",
     "test:security": "node --test --test-reporter=spec api/security.test.mjs",
     "test:performance": "node --test --test-reporter=spec api/performance.test.mjs",
+    "test:eft": "node --test --test-reporter=spec api/eft.test.mjs",
+    "test:eft-performance": "node --test --test-reporter=spec api/eft-performance.test.mjs",
     "test": "node --test --test-reporter=spec \"api/*.test.mjs\""
   },
   "engines": {

@@ -123,6 +123,7 @@ jobs:
       functional: ${{ steps.functional.outcome }}
       security: ${{ steps.security.outcome }}
       performance: ${{ steps.performance.outcome }}
+      eft: ${{ steps.eft.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -173,10 +174,22 @@ jobs:
                --test-reporter=junit --test-reporter-destination=../reports/performance.xml \
                api/performance.test.mjs | tee ../reports/performance.txt
 
+      - name: Iteración EFT - requisitos ERS v2.0 (funcionales, roles, seguridad y rendimiento)
+        id: eft
+        continue-on-error: true
+        working-directory: tests
+        run: |
+          node --test --test-reporter=spec --test-reporter-destination=stdout \
+               --test-reporter=junit --test-reporter-destination=../reports/eft.xml \
+               api/eft.test.mjs | tee ../reports/eft.txt
+          node --test --test-reporter=spec --test-reporter-destination=stdout \
+               --test-reporter=junit --test-reporter-destination=../reports/eft-performance.xml \
+               api/eft-performance.test.mjs | tee ../reports/eft-performance.txt
+
       - name: Publicar resumen de pruebas
         if: always()
         run: |
-          for s in functional security performance; do
+          for s in functional security performance eft eft-performance; do
             f="reports/$s.xml"; [ -f "$f" ] || continue
             # "|| true": grep devuelve 1 si no hay coincidencias (p.ej. 0 fallas) y pipefail cortaría el paso
             total=$({ grep -o '<testcase ' "$f" || true; } | wc -l)
